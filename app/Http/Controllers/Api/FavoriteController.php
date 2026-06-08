@@ -8,29 +8,70 @@ use Illuminate\Http\Request;
 
 class FavoriteController extends Controller
 {
+    // GET /favorites
     public function index()
     {
-        return Favorite::with('book')
+        $favorites = Favorite::with('book')
             ->where('user_id', auth()->id())
-            ->get();
-    }
+            ->get()
+            ->map(fn($fav) => $fav->book);  
 
-    public function store(Request $request)
-    {
-        return Favorite::firstOrCreate([
-            'user_id' => auth()->id(),
-            'book_id' => $request->book_id
+        return response()->json([
+            'success' => true,
+            'data'    => $favorites,
         ]);
     }
 
-    public function destroy($id)
+    // POST /favorites/toggle
+    public function toggle(Request $request)
     {
-        Favorite::where('user_id', auth()->id())
-            ->where('book_id', $id)
-            ->delete();
+        $request->validate([
+            'book_id' => 'required|exists:books,id',
+        ]);
+
+        $favorite = Favorite::where('user_id', auth()->id())
+            ->where('book_id', $request->book_id)
+            ->first();
+
+        if ($favorite) {
+            $favorite->delete();
+
+            return response()->json([
+                'success'      => true,
+                'is_favorited' => false,
+                'message'      => 'Buku dihapus dari favorit.',
+            ]);
+        }
+
+        Favorite::create([
+            'user_id' => auth()->id(),
+            'book_id' => $request->book_id,
+        ]);
 
         return response()->json([
-            'message' => 'Favorit dihapus'
+            'success'      => true,
+            'is_favorited' => true,
+            'message'      => 'Buku ditambahkan ke favorit.',
+        ]);
+    }
+
+    // DELETE /favorites/{bookId}
+    public function destroy($bookId)
+    {
+        $deleted = Favorite::where('user_id', auth()->id())
+            ->where('book_id', $bookId)
+            ->delete();
+
+        if (!$deleted) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Favorit tidak ditemukan.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Buku dihapus dari favorit.',
         ]);
     }
 }
