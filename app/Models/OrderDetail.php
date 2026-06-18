@@ -14,16 +14,16 @@ class OrderDetail extends Model
         'book_id',
         'price',
         'qty',
-        'subtotal'
+        'subtotal',
     ];
-
-    public function order()
-    {
-        return $this->belongsTo(Order::class);
-    }
 
     public function book()
     {
         return $this->belongsTo(Book::class);
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
     }
 }

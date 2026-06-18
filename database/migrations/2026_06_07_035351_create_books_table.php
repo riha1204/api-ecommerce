@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('books', function (Blueprint $table) {
@@ -20,18 +17,21 @@ return new class extends Migration
 
             $table->string('title');
             $table->string('author');
-            $table->year('year')->nullable();
             $table->text('description')->nullable();
             $table->decimal('price', 12, 2);
             $table->string('cover')->nullable();
+
+            $table->float('rating')->default(0);
+            $table->integer('rating_count')->default(0);
+            $table->integer('sold_count')->default(0);
+            $table->integer('searched_count')->default(0);
+            $table->enum('section', ['rekomendasi', 'best_seller', 'populer', 'umum'])
+                  ->default('umum');
 
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('books');

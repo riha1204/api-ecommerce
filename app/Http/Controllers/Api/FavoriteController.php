@@ -8,21 +8,19 @@ use Illuminate\Http\Request;
 
 class FavoriteController extends Controller
 {
-    // GET /favorites
     public function index()
     {
-        $favorites = Favorite::with('book')
+        $favorites = Favorite::with('book.category')
             ->where('user_id', auth()->id())
-            ->get()
-            ->map(fn($fav) => $fav->book);  
+            ->latest()
+            ->get();
 
         return response()->json([
             'success' => true,
-            'data'    => $favorites,
+            'data'    => $favorites, // ← kirim objek favorite (ada book_id-nya)
         ]);
     }
 
-    // POST /favorites/toggle
     public function toggle(Request $request)
     {
         $request->validate([
@@ -35,7 +33,6 @@ class FavoriteController extends Controller
 
         if ($favorite) {
             $favorite->delete();
-
             return response()->json([
                 'success'      => true,
                 'is_favorited' => false,
@@ -55,7 +52,16 @@ class FavoriteController extends Controller
         ]);
     }
 
-    // DELETE /favorites/{bookId}
+    // Cek apakah buku sudah difavoritkan
+    public function check($bookId)
+    {
+        $isFavorite = Favorite::where('user_id', auth()->id())
+            ->where('book_id', $bookId)
+            ->exists();
+
+        return response()->json(['is_favorited' => $isFavorite]);
+    }
+
     public function destroy($bookId)
     {
         $deleted = Favorite::where('user_id', auth()->id())
